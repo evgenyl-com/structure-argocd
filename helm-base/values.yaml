@@ -1,0 +1,56 @@
+replicaCount: 2
+
+image:
+  repository: 123455242968.dkr.ecr.eu-central-1.amazonaws.com/example-ui
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 3000
+
+ingress:
+  enabled: true
+  className: alb
+  groupName: external-alb
+  host: "*.example.uk"
+  scheme: internet-facing # or internal
+  certificateArn: "arn:aws:acm:eu-west-2:123474607523:certificate/432ee76-ed20-4841-ac21-edd33d435e78"
+  extraAnnotations: {}
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 60
+  targetMemoryUtilizationPercentage: 70
+
+# ENV -> property mapping inside AWS Secrets Manager secret `example-prod-main-eks`
+secrets:
+  REDIS_HOST: REDIS_HOST
+  REDIS_PORT: REDIS_PORT
+  REDIS_PASSWORD: REDIS_PASSWORD
+  POSTGRES_HOST: POSTGRES_HOST
+  POSTGRES_PORT: POSTGRES_PORT
+  POSTGRES_USER: POSTGRES_USER
+  POSTGRES_PASSWORD: POSTGRES_PASSWORD
+  POSTGRES_DB: POSTGRES_DB
+  SOC_EMAIL_PASSWORD: SOC_EMAIL_PASSWORD
+  CAPTCHA_SERVER_KEY: CAPTCHA_SERVER_KEY
+
+# Optional overrides
+extraEnv: []
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+# Optional: override name of generated K8s Secret
+# envSecretName: "example-ui-env"

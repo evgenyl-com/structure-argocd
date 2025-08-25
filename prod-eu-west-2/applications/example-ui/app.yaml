@@ -1,0 +1,40 @@
+apiVersion: argoproj.io/v1alpha1
+
+kind: Application
+metadata:
+  name: example-ui-release
+  namespace: argocd
+spec:
+  project: example-ui
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: example-ui
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+  source:
+    repoURL: https://github.com/example-d/argocd
+    path: helm-base/
+    targetRevision: main
+    helm:
+      values: |
+        replicaCount: 2
+
+        image:
+          repository: 123455374523.dkr.ecr.us-east-2.amazonaws.com/example-ui
+          tag: "latest"
+          pullPolicy: IfNotPresent
+
+        service:
+          type: ClusterIP
+          port: 3000
+
+        ingress:
+          enabled: true
+          className: external-alb
+          groupName: external-alb
+          host: "api.example.uk"
+          scheme: internet-facing
+          certificateArn: "arn:aws:acm:eu-west-2:534774607523:certificate/1584ee76-ed20-4841-ac21-edd33d55de78"
+          extraAnnotations: {}
